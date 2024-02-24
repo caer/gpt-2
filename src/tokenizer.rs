@@ -134,12 +134,11 @@ impl Tokenizer {
     /// implementation does not use it.
     pub fn encode_to_length(&self, text: &str, token_sequence_length: usize) -> (Vec<i32>, usize) {
         let mut token_sequence = self.encode(text);
-        let padding_length;
-        if token_sequence.len() > token_sequence_length {
-            padding_length = 0;
+        let padding_length = if token_sequence.len() > token_sequence_length {
+            0
         } else {
-            padding_length = token_sequence_length - token_sequence.len();
-        }
+            token_sequence_length - token_sequence.len()
+        };
 
         // Truncate to maximum length; no-op if shorter
         // than max length.
@@ -189,8 +188,15 @@ impl Tokenizer {
             // Encode token into byte-pairs.
             let encoded_tokens = self.byte_pair_encode(&token);
             for encoded_token in encoded_tokens.split(' ') {
-                let token_index = self.tokens_to_indexes.get(encoded_token).unwrap_or_else(|| panic!("unexpected bpe-token `{:?}` for token `{:?}` in input",
-                    &encoded_token, &token));
+                let token_index = self
+                    .tokens_to_indexes
+                    .get(encoded_token)
+                    .unwrap_or_else(|| {
+                        panic!(
+                            "unexpected bpe-token `{:?}` for token `{:?}` in input",
+                            &encoded_token, &token
+                        )
+                    });
                 token_sequence.push(*token_index);
             }
         }

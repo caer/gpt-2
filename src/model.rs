@@ -290,11 +290,11 @@ impl Gpt2Model {
         // the batch.
         let mut token_indexes = Vec::with_capacity(batch_size);
         let axis = Axis(0);
-        for i in 0..batch_size {
-            let mut inference = inference.index_axis_mut(axis, i);
+        for (index, padding) in tokens_padding.iter().enumerate().take(batch_size) {
+            let mut inference = inference.index_axis_mut(axis, index);
             let sample = sample_nucleus(
                 &mut inference,
-                Self::last_token_inference_index(sequence_length, tokens_padding[i]),
+                Self::last_token_inference_index(sequence_length, *padding),
             );
             token_indexes.push(sample as i32);
         }
@@ -333,9 +333,9 @@ impl Gpt2Model {
 
         // Iterate over all final hidden layers in the batch.
         let mut embeddings = Array::zeros((0, embeddings_per_layer));
-        for i in 0..batch_size {
+        for (index, padding) in tokens_padding.iter().enumerate().take(batch_size) {
             // Restrict view to the hidden layers for this batch.
-            let hidden_layer = hidden_layers.index_axis(Axis(0), i);
+            let hidden_layer = hidden_layers.index_axis(Axis(0), index);
 
             // TODO: This line restricts the view to the _last_
             // hidden layer of this batch. However, "lower" (earlier)
@@ -354,8 +354,7 @@ impl Gpt2Model {
                 let hidden_layer = hidden_layer.index_axis(Axis(0), head);
 
                 // Restrict view to the last non-padding token.
-                let token_index =
-                    Self::last_token_inference_index(token_sequence_length, tokens_padding[i]);
+                let token_index = Self::last_token_inference_index(token_sequence_length, *padding);
                 let hidden_layer = hidden_layer.index_axis(Axis(0), token_index);
 
                 embedding.extend(hidden_layer.iter());
@@ -376,14 +375,11 @@ impl Gpt2Model {
     /// In the case where `token_padding == token_sequence_length`,
     /// `0` will be returned.
     pub fn last_token_inference_index(token_sequence_length: usize, token_padding: usize) -> usize {
-        let token_index;
         if token_padding >= token_sequence_length {
-            token_index = 0;
+            0
         } else {
-            token_index = token_sequence_length - token_padding - 1;
+            token_sequence_length - token_padding - 1
         }
-
-        token_index
     }
 }
 
@@ -463,7 +459,6 @@ fn sample_nucleus(inference: &mut ArrayViewMut<f32, Ix2>, token_index: usize) ->
     // the resulting inferences are good enough!
     let inference = inference.mapv(|score| score as f64);
     let multinomial = WeightedIndex::new(inference.view()).unwrap();
-    
 
     multinomial.sample(&mut rand::thread_rng())
 }
