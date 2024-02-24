@@ -1,0 +1,27 @@
+[package]
+name = "gpt"
+description = "Pure-Rust inference wrapper for GPT-2."
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+readme = "README.md"
+repository = "https://gitlab.com/caer/gpt"
+authors = [
+    "Brandon Sanders",
+]
+
+[dependencies]
+# Error handling.
+anyhow = "1.0.48"
+# N-dimensional array manipulation.
+ndarray = "0.15.6"
+# Text tokenization; fancy-regex
+# required because of negative lookaheads
+# in the GPT-2 tokenizer regex.
+fancy-regex = "0.10.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+# Model output sampling.
+rand = "0.8.5"
+# Model execution.
+tract-onnx = "0.18.4"

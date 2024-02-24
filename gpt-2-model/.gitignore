@@ -1,0 +1,8 @@
+**/*/__pycache__
+
+# Ignore Tensorflow saved models generated
+# during builds; we'll only preserve
+# the ONNX saved models in LFS.
+saved_models/**/*.pb
+saved_models/**/*.data-*
+saved_models/**/*.index

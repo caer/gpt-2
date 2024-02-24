@@ -1,0 +1,7 @@
+# Preserve ONNX saved models in LFS.
+saved_models/*.onnx filter=lfs diff=lfs merge=lfs -text
+
+# Preserve saved models' hyper-parameters in LFS.
+saved_models/*_encoder.json filter=lfs diff=lfs merge=lfs -text
+saved_models/*_hyper_parameters.json filter=lfs diff=lfs merge=lfs -text
+saved_models/*_vocab.bpe filter=lfs diff=lfs merge=lfs -text

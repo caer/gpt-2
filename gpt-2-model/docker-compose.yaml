@@ -1,0 +1,44 @@
+version: "3.8"
+services:
+
+  # Base GPT-2 image containing
+  # saved model weights (training data) 
+  # and runtime dependencies for 
+  # Tensorflow and ONNX.
+  gpt-2:
+    image: ccc/openai-gpt2-dev
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+
+  # Task to convert a GPT-2 Tensorflow
+  # saved model into ONNX format.
+  convert-gpt-2-tf-sm-to-onnx:
+    image: ccc/openai-gpt2-dev
+    depends_on:
+      gpt-2:
+        condition: service_started
+      create-gpt-2-tf-saved-model:
+        condition: service_completed_successfully
+    command: bash -c "python3 -m tf2onnx.convert --saved-model /gpt-2/saved_models/124M --output /gpt-2/saved_models/gpt-2-124M.onnx"
+    volumes:
+    - type: bind
+      source: ./saved_models
+      target: /gpt-2/saved_models
+      bind:
+        create_host_path: true
+
+  # Task to test and save a GPT-2 model 
+  # into Tensorflow saved model format.
+  create-gpt-2-tf-saved-model:
+    image: ccc/openai-gpt2-dev
+    depends_on:
+      gpt-2:
+        condition: service_started
+    command: bash -c "python3 src/export_gpt_2_tf_model.py"
+    volumes:
+    - type: bind
+      source: ./saved_models
+      target: /gpt-2/saved_models
+      bind:
+        create_host_path: true
