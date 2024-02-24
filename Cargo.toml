@@ -1,6 +1,6 @@
 [package]
 name = "gpt"
-description = "Pure-Rust inference wrapper for GPT-2."
+description = "Pure-Rust inference wrapper for GPT-2 models."
 version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
@@ -9,6 +9,10 @@ repository = "https://gitlab.com/caer/gpt"
 authors = [
     "Brandon Sanders",
 ]
+
+# Don't publish the GPT-2 model export code;
+# it's not really part of the crate.
+exclude = ["gpt-2-model"]
 
 [dependencies]
 # Error handling.
