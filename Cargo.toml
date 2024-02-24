@@ -1,6 +1,6 @@
 [package]
-name = "gpt"
-description = "Pure-Rust inference wrapper for GPT-2 models."
+name = "gpt-model"
+description = "Pure-Rust inference wrapper for GPT-2 large language models."
 version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
