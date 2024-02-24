@@ -21,11 +21,11 @@ and to support conversion to the [ONNX](https://onnxruntime.ai/) model format.
 ## License and Contributions
 
 Except where otherwise noted, this project is 
-Copyright (C) 2024 Brandon Sanders [me@caer.cc],
+Copyright (C) 2022-24 Brandon Sanders [me@caer.cc],
 and licensed under the [AGPL-3.0-only](LICENSE.txt).
 
 The files within the `gpt-2-model` directory
-are Copyright (C) 2019 OpenAI and (C) 2024 Brandon
+are Copyright (C) 2019 OpenAI and (C) 2022-24 Brandon
 Sanders, and licensed under an MIT-style license.
 
 Contributions are always welcome!

@@ -199,8 +199,8 @@ impl Gpt2Model {
             model,
             out_inference_index,
             out_hidden_layers_index,
-            batch_size: batch_size as usize,
-            sequence_length: sequence_length as usize,
+            batch_size,
+            sequence_length,
         })
     }
 
@@ -218,7 +218,7 @@ impl Gpt2Model {
         assert_eq!(self.batch_size, tokens.len());
 
         TokensInput::from_shape_fn(
-            (self.batch_size as usize, self.sequence_length as usize),
+            (self.batch_size, self.sequence_length),
             |(batch_index, sequence_index)| tokens[batch_index][sequence_index],
         )
     }
@@ -241,7 +241,7 @@ impl Gpt2Model {
         let tensor: Tensor = tensor.into();
 
         // Run inference.
-        let model_outputs = self.model.run(tvec!(tensor.into())).expect("inference");
+        let model_outputs = self.model.run(tvec!(tensor)).expect("inference");
 
         // Extract inference data.
         let inference = model_outputs[self.out_inference_index].clone();
@@ -403,7 +403,7 @@ fn sample_nucleus(inference: &mut ArrayViewMut<f32, Ix2>, token_index: usize) ->
     //
     // Here, we create a clone of the inference and sort it
     // from the highest to lowest scores.
-    let mut sorted_scores: Vec<f32> = inference.iter().map(|f| *f).collect();
+    let mut sorted_scores: Vec<f32> = inference.iter().copied().collect();
     sorted_scores.sort_by(|a, b| a.total_cmp(b).reverse());
     let mut sorted_scores: Array<f32, Ix1> = sorted_scores.into();
     assert!(sorted_scores[0] > sorted_scores[sorted_scores.len() - 1]);
@@ -437,7 +437,7 @@ fn sample_nucleus(inference: &mut ArrayViewMut<f32, Ix2>, token_index: usize) ->
     let iter = sorted_scores
         .iter()
         .filter(|score| score <= &&SAMPLE_MIN_P_VALUE);
-    let k_min_index = iter.count().checked_sub(1).unwrap_or(0);
+    let k_min_index = iter.count().saturating_sub(1);
     let k_min_score = original_sorted_scores[k_min_index];
 
     // "Mask" or "drop out" all scores lower
@@ -463,9 +463,9 @@ fn sample_nucleus(inference: &mut ArrayViewMut<f32, Ix2>, token_index: usize) ->
     // the resulting inferences are good enough!
     let inference = inference.mapv(|score| score as f64);
     let multinomial = WeightedIndex::new(inference.view()).unwrap();
-    let token_index = multinomial.sample(&mut rand::thread_rng());
+    
 
-    token_index
+    multinomial.sample(&mut rand::thread_rng())
 }
 
 /// Calculates the `softmax` of a 1-dimensional
@@ -533,16 +533,16 @@ pub mod test {
     use super::*;
 
     // Paths to OpenAI training data for the 124M (smallest) GPT-2 model.
-    const MODEL_PATH: &'static str = "./gpt-2-model/saved_models/gpt-2-124M.onnx";
-    const BPE_PATH: &'static str = "./gpt-2-model/saved_models/124M_vocab.bpe";
-    const ENCODER_PATH: &'static str = "./gpt-2-model/saved_models/124M_encoder.json";
+    const MODEL_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M.onnx";
+    const BPE_PATH: &str = "./gpt-2-model/saved_models/124M_vocab.bpe";
+    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/124M_encoder.json";
 
     // Expected model hyperparameters.
     const BATCH_SIZE: usize = 1;
     const SEQUENCE_LENGTH: usize = 128;
 
     // Sample input text for inference.
-    const INPUT_TEXT_STR: &'static str =
+    const INPUT_TEXT_STR: &str =
         "GPT-2 is a machine learning model for natural language-processing;";
 
     #[test]
@@ -591,7 +591,7 @@ pub mod test {
             // ("highest") hidden layer.
             let hidden_layer_index = model.count_layers(&hidden_layers) - 1;
             if full_sentence.ends_with('.') {
-                eprint!("\n");
+                eprintln!();
                 eprintln!(
                     "Final inference embedding: {:?}",
                     model.embeddings_from_layers(&hidden_layers, &[padding], hidden_layer_index)

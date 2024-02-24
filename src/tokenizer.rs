@@ -4,7 +4,7 @@ use fancy_regex::Regex;
 use serde::Deserialize;
 
 /// Pattern used to match encodable UTF-8 text in unencoded text.
-const ENCODABLE_UTF8_PATTERN: &'static str =
+const ENCODABLE_UTF8_PATTERN: &str =
     r"'s|'t|'re|'ve|'m|'ll|'d| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s+";
 
 /// Token `50256` is used as the padding token, which
@@ -13,7 +13,7 @@ const ENCODABLE_UTF8_PATTERN: &'static str =
 pub const PAD_TOKEN: i32 = 50256;
 
 pub const END_OF_TEXT_TOKEN: i32 = 50256;
-pub const END_OF_TEXT_STRING: &'static str = "<|endoftext|>";
+pub const END_OF_TEXT_STRING: &str = "<|endoftext|>";
 
 /// Tokenizer which converts strings into
 /// token sequences consumable by the
@@ -85,7 +85,7 @@ impl Tokenizer {
         let tokens_to_indexes = encoder_json.token_indexes;
         let mut indexes_to_tokens = HashMap::new();
         for (k, v) in &tokens_to_indexes {
-            indexes_to_tokens.insert(v.clone(), k.clone());
+            indexes_to_tokens.insert(*v, k.clone());
         }
 
         // Compute UTF-8 byte-token maps.
@@ -189,10 +189,8 @@ impl Tokenizer {
             // Encode token into byte-pairs.
             let encoded_tokens = self.byte_pair_encode(&token);
             for encoded_token in encoded_tokens.split(' ') {
-                let token_index = self.tokens_to_indexes.get(encoded_token).expect(&format!(
-                    "unexpected bpe-token `{:?}` for token `{:?}` in input",
-                    &encoded_token, &token
-                ));
+                let token_index = self.tokens_to_indexes.get(encoded_token).unwrap_or_else(|| panic!("unexpected bpe-token `{:?}` for token `{:?}` in input",
+                    &encoded_token, &token));
                 token_sequence.push(*token_index);
             }
         }
@@ -259,7 +257,7 @@ impl Tokenizer {
                 break;
             }
             let min_pair = min_pair.unwrap();
-            if !self.bpe_ranks.contains_key(&min_pair) {
+            if !self.bpe_ranks.contains_key(min_pair) {
                 break;
             }
             let (first, second) = min_pair;
@@ -314,7 +312,7 @@ impl Tokenizer {
             }
         }
 
-        return_word.into()
+        return_word
     }
 
     /// Returns the set of all _pairs_
@@ -407,21 +405,21 @@ mod test {
     use super::*;
 
     // Paths to OpenAI training data for the 124M (smallest) GPT-2 model.
-    const BPE_PATH: &'static str = "./gpt-2-model/saved_models/124M_vocab.bpe";
-    const ENCODER_PATH: &'static str = "./gpt-2-model/saved_models/124M_encoder.json";
+    const BPE_PATH: &str = "./gpt-2-model/saved_models/124M_vocab.bpe";
+    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/124M_encoder.json";
 
     // Sample input text for encoding, along
     // with expected encoded tokens.
-    const INPUT_TEXT_STR: &'static str =
+    const INPUT_TEXT_STR: &str =
         "GPT-2 is a machine learning model for natural language-processing;";
-    const INPUT_TEXT_TOKENS: &'static [i32] = &[
+    const INPUT_TEXT_TOKENS: &[i32] = &[
         38, 11571, 12, 17, 318, 257, 4572, 4673, 2746, 329, 3288, 3303, 12, 36948, 26,
     ];
 
     // Sample output tokens for decoding,
     // along with expected decoded text.
-    const OUTPUT_TEXT_STR: &'static str = " it is a simple, high-performance, and scalable machine learning model that is designed to be used in real-world applications.";
-    const OUTPUT_TEXT_TOKENS: &'static [i32] = &[
+    const OUTPUT_TEXT_STR: &str = " it is a simple, high-performance, and scalable machine learning model that is designed to be used in real-world applications.";
+    const OUTPUT_TEXT_TOKENS: &[i32] = &[
         340, 318, 257, 2829, 11, 1029, 12, 26585, 11, 290, 43865, 4572, 4673, 2746, 326, 318, 3562,
         284, 307, 973, 287, 1103, 12, 6894, 5479, 13,
     ];

@@ -26,7 +26,7 @@ of `128` tokens.
 
 ## License, Citation, and Contributions
 
-New files and modifications are Copyright (C) 2024 Brandon Sanders [me@caer.cc];
+New files and modifications are Copyright (C) 2022-24 Brandon Sanders [me@caer.cc];
 all other content taken from the original GPT-2 OpenAI repository retains its original
 copyright. Refer to [the license](./LICENSE.txt) for details.
 
