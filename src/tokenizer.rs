@@ -1,3 +1,5 @@
+//! Pure Rust implementation of the GPT-2
+//! byte-pair encoder (aka "text tokenizer").
 use std::{collections::HashMap, fs, vec};
 
 use fancy_regex::Regex;

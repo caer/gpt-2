@@ -1,3 +1,5 @@
+//! Runtime wrappers for running inference
+//! on a GPT model saved in ONNX format.
 use anyhow::Result;
 use ndarray::{Array, ArrayD, ArrayViewMut, Axis, Ix1, Ix2, Ix3, Ix6};
 use rand::{distributions::WeightedIndex, prelude::Distribution};

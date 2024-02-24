@@ -1,11 +1,16 @@
 100% pure Rust inference wrapper for the GPT-2
 (and possibly later) model family.
 
-## The GPT Model
+## Getting a GPT Model
 
-The [GPT-2 model packaged within this repository](gpt-2-model/) uses the
+The [GPT-2 model packaged within the crate's repository](gpt-2-model/) uses the
 original model trained by OpenAI, with minor modifications to support Tensorflow 2.0,
 and to support conversion to the [ONNX](https://onnxruntime.ai/) model format.
+
+When getting started with this crate, we recommend using our prebuilt
+version of the `124M` (smallest) GPT-2 model; the model, encoder, and
+byte-pair encoding vocabulary for this model may all be downloaded from
+[here](https://gitlab.com/caer/gpt/-/tree/main/gpt-2-model/saved_models).
 
 ## Repository Structure
 
