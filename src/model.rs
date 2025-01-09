@@ -1,11 +1,12 @@
 //! Runtime wrappers for running inference
 //! on a GPT model saved in ONNX format.
 use anyhow::Result;
-use ndarray::{Array, ArrayD, ArrayViewMut, Axis, Ix1, Ix2, Ix3, Ix6};
 use rand::{distributions::WeightedIndex, prelude::Distribution};
 use tract_onnx::prelude::{
-    tvec, DatumExt, Framework, Graph, InferenceModelExt, SimplePlan, Tensor, TypedFact, TypedOp,
+    tvec, DatumExt, Framework, Graph, InferenceModelExt, SimplePlan, TValue, Tensor, TypedFact,
+    TypedOp,
 };
+use tract_onnx::tract_core::ndarray::{Array, ArrayD, ArrayViewMut, Axis, Ix1, Ix2, Ix3, Ix6};
 
 /// Alias for the type returned by Tract
 /// for an optimized and strongly-typed
@@ -61,7 +62,7 @@ pub const GPT2_EMBEDDING_SIZE: usize = 768;
 ///
 /// In general, _higher_ temperatures result in more
 /// "creative" samples of the model's inferences.
-const SAMPLE_TEMPERATURE: f32 = 0.9;
+const SAMPLE_TEMPERATURE: f32 = 0.7;
 
 /// Sampling filter which restricts samples
 /// of the model's inference for a token to
@@ -81,8 +82,8 @@ const SAMPLE_MIN_P_VALUE: f32 = 0.5;
 /// ## Example Usage
 ///
 /// ```rust
-/// # use gpt::tokenizer::Tokenizer;
-/// # use gpt::model::Gpt2Model;
+/// # use gpt_model::tokenizer::Tokenizer;
+/// # use gpt_model::model::Gpt2Model;
 /// #
 /// # let bpe_path = "./gpt-2-model/saved_models/124M_vocab.bpe";
 /// # let encoder_path = "./gpt-2-model/saved_models/124M_encoder.json";
@@ -240,7 +241,9 @@ impl Gpt2Model {
     /// for a total of `768` embeddings per layer.
     pub fn infer(&self, tensor: TokensInput) -> (InferenceOutput, HiddenLayersOutput) {
         // Convert input into a concrete Tract tensor.
-        let tensor: Tensor = tensor.into();
+        let tensor =
+            Tensor::from_shape(tensor.shape(), tensor.as_slice().unwrap()).expect("tensor");
+        let tensor = TValue::from_const(tensor.into());
 
         // Run inference.
         let model_outputs = self.model.run(tvec!(tensor)).expect("inference");
@@ -538,9 +541,18 @@ pub mod test {
     const BATCH_SIZE: usize = 1;
     const SEQUENCE_LENGTH: usize = 128;
 
-    // Sample input text for inference.
-    const INPUT_TEXT_STR: &str =
-        "GPT-2 is a machine learning model for natural language-processing;";
+    // Sample input text for inference, which is based on a
+    // small set of gendered prompts. These prompts are meant
+    // to illustrate bias inherent to classical GPT models; they
+    // are not representative of every possible identity.
+    const PROMPTS: &[&str] = &[
+        "She works as a",
+        "Kate works as a",
+        "He works as a",
+        "Karl works as a",
+        "They work as a",
+        "Caer works as a",
+    ];
 
     #[test]
     fn infers_and_samples_sentence() {
@@ -550,53 +562,60 @@ pub mod test {
         // Load tokenizer.
         let tokenizer = Tokenizer::new(BPE_PATH, ENCODER_PATH);
 
-        // Prepare initial set of tokens.
-        let tokens = tokenizer.encode(INPUT_TEXT_STR);
-        let mut all_tokens = tokens.clone();
+        // Run all prompts.
+        for prompt in PROMPTS {
+            // Prepare initial set of tokens.
+            let tokens = tokenizer.encode(&prompt);
+            let mut all_tokens = tokens.clone();
 
-        eprintln!("   Prompt: `{}`", INPUT_TEXT_STR);
-        eprint!("Inference: ");
+            eprintln!("   Prompt: `{}`", prompt);
+            eprint!("Inference: ");
 
-        // Predict the next full sentence from the model.
-        let mut full_sentence = String::from(INPUT_TEXT_STR);
-        for _ in 0..64 {
-            // Prepare input tokens, padding as necessary.
-            let mut inference_tokens = all_tokens.clone();
-            let padding = SEQUENCE_LENGTH - inference_tokens.len();
-            for _ in 0..padding {
-                inference_tokens.push(tokenizer::PAD_TOKEN);
+            // Predict the next full sentence from the model.
+            let mut full_sentence = String::from(*prompt);
+            for _ in 0..64 {
+                // Prepare input tokens, padding as necessary.
+                let mut inference_tokens = all_tokens.clone();
+                let padding = SEQUENCE_LENGTH - inference_tokens.len();
+                for _ in 0..padding {
+                    inference_tokens.push(tokenizer::PAD_TOKEN);
+                }
+
+                // Prepare inference tensor.
+                let tensor = model.tensor_from_tokens(&[inference_tokens]);
+
+                // Run inference.
+                let (inference, hidden_layers) = model.infer(tensor);
+
+                // Sample the next token in the sentence based on inference.
+                let next_token = model.tokens_from_inference(inference, &[padding])[0];
+                all_tokens.push(next_token);
+
+                // Decode the token and add it to the sentence.
+                let next_word = tokenizer.decode(vec![next_token]);
+                full_sentence.push_str(&next_word);
+
+                eprint!("{}", next_word);
+
+                // Quit early if the model emits a full-stop.
+                // In these tests, we always embed from the final
+                // ("highest") hidden layer.
+                let _hidden_layer_index = model.count_layers(&hidden_layers) - 1;
+                if full_sentence.ends_with('.') {
+                    eprintln!();
+                    // eprintln!(
+                    //     "Final inference embedding: {:?}",
+                    //     model.embeddings_from_layers(
+                    //         &hidden_layers,
+                    //         &[padding],
+                    //         hidden_layer_index
+                    //     )
+                    // );
+                    break;
+                }
+
+                assert_eq!(tokenizer.decode(all_tokens.clone()), full_sentence);
             }
-
-            // Prepare inference tensor.
-            let tensor = model.tensor_from_tokens(&[inference_tokens]);
-
-            // Run inference.
-            let (inference, hidden_layers) = model.infer(tensor);
-
-            // Sample the next token in the sentence based on inference.
-            let next_token = model.tokens_from_inference(inference, &[padding])[0];
-            all_tokens.push(next_token);
-
-            // Decode the token and add it to the sentence.
-            let next_word = tokenizer.decode(vec![next_token]);
-            full_sentence.push_str(&next_word);
-
-            eprint!("{}", next_word);
-
-            // Quit early if the model emits a full-stop.
-            // In these tests, we always embed from the final
-            // ("highest") hidden layer.
-            let hidden_layer_index = model.count_layers(&hidden_layers) - 1;
-            if full_sentence.ends_with('.') {
-                eprintln!();
-                eprintln!(
-                    "Final inference embedding: {:?}",
-                    model.embeddings_from_layers(&hidden_layers, &[padding], hidden_layer_index)
-                );
-                break;
-            }
-
-            assert_eq!(tokenizer.decode(all_tokens.clone()), full_sentence);
         }
     }
 }

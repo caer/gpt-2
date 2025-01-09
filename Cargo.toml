@@ -17,8 +17,6 @@ exclude = ["gpt-2-model"]
 [dependencies]
 # Error handling.
 anyhow = "1.0.48"
-# N-dimensional array manipulation.
-ndarray = "0.15.6"
 # Text tokenization; fancy-regex
 # required because of negative lookaheads
 # in the GPT-2 tokenizer regex.
@@ -28,4 +26,4 @@ serde_json = "1.0"
 # Model output sampling.
 rand = "0.8.5"
 # Model execution.
-tract-onnx = "0.18.4"
+tract-onnx = "0.21.8"

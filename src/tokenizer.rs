@@ -326,7 +326,7 @@ impl Tokenizer {
     /// Returns the set of all _pairs_
     /// of unicode symbols in `word`,
     /// returning nothing if there are no pairs.
-    fn get_symbol_pairs(word: &Vec<String>) -> Option<Vec<(String, String)>> {
+    fn get_symbol_pairs(word: &[String]) -> Option<Vec<(String, String)>> {
         if word.len() < 2 {
             return None;
         }
