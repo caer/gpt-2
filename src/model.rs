@@ -85,8 +85,8 @@ const SAMPLE_MIN_P_VALUE: f32 = 0.5;
 /// # use gpt_model::tokenizer::Tokenizer;
 /// # use gpt_model::model::Gpt2Model;
 /// #
-/// # let bpe_path = "./gpt-2-model/saved_models/124M_vocab.bpe";
-/// # let encoder_path = "./gpt-2-model/saved_models/124M_encoder.json";
+/// # let bpe_path = "./gpt-2-model/saved_models/gpt-2-124M_vocab.bpe";
+/// # let encoder_path = "./gpt-2-model/saved_models/gpt-2-124M_encoder.json";
 /// # let model_path = "./gpt-2-model/saved_models/gpt-2-124M.onnx";
 /// #
 /// # let batch_size = 1;
@@ -534,8 +534,8 @@ pub mod test {
 
     // Paths to OpenAI training data for the 124M (smallest) GPT-2 model.
     const MODEL_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M.onnx";
-    const BPE_PATH: &str = "./gpt-2-model/saved_models/124M_vocab.bpe";
-    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/124M_encoder.json";
+    const BPE_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M_vocab.bpe";
+    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M_encoder.json";
 
     // Expected model hyperparameters.
     const BATCH_SIZE: usize = 1;

@@ -1,5 +1,5 @@
 # GPT-2 TF 1.X model Copyright (c) 2019 OpenAI
-# Documentation and translation to TF 2 Copyright (c) 2022 Brandon Sanders [hello@crahda.cc]
+# Documentation and translation to TF 2 Copyright (c) 2022-2025 With Caer, LLC
 import numpy as np
 import tensorflow as tf
 

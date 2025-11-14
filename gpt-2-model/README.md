@@ -15,8 +15,7 @@ To test and build the ONNX models, run:
 The first command needs to be run only once. The second command should be re-run
 whenever model code is changed, or when a new model variant needs to be generated.
 
-Once the command(s) complete, an [Onnx](https://onnxruntime.ai/) version of the model will be saved
-to `saved_models`, along with the necessary hyper parameters to run the model. 
+Once the command(s) complete, an [Onnx](https://onnxruntime.ai/) version of the model will be saved to `saved_models`, along with the necessary hyper parameters to run the model. 
 
 At the time of writing, the Docker Compose script is configured to only build 
 the `124M` (i.e., 124 million parameter) version of the GPT-2 model,
@@ -26,7 +25,7 @@ of `128` tokens.
 
 ## License, Citation, and Contributions
 
-New files and modifications are Copyright (C) 2022-24 Brandon Sanders [me@caer.cc];
+New files and modifications are Copyright (C) 2022-2025 With Caer, LLC;
 all other content taken from the original GPT-2 OpenAI repository retains its original
 copyright. Refer to [the license](./LICENSE.txt) for details.
 

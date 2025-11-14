@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2022 Brandon Sanders [hello@crahda.cc]
+# Copyright (c) 2022-2025 With Caer, LLC
 
 import fire
 import json

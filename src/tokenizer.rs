@@ -413,8 +413,8 @@ mod test {
     use super::*;
 
     // Paths to OpenAI training data for the 124M (smallest) GPT-2 model.
-    const BPE_PATH: &str = "./gpt-2-model/saved_models/124M_vocab.bpe";
-    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/124M_encoder.json";
+    const BPE_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M_vocab.bpe";
+    const ENCODER_PATH: &str = "./gpt-2-model/saved_models/gpt-2-124M_encoder.json";
 
     // Sample input text for encoding, along
     // with expected encoded tokens.

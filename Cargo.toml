@@ -3,11 +3,11 @@ name = "gpt-model"
 description = "Pure-Rust inference wrapper for GPT-2 large language models."
 version = "0.1.0"
 edition = "2021"
-license = "AGPL-3.0-only"
+license = "MIT"
 readme = "README.md"
-repository = "https://gitlab.com/caer/gpt"
+repository = "https://github.com/caer/gpt-2"
 authors = [
-    "Brandon Sanders",
+    "With Caer, LLC <with@caer.cc>",
 ]
 
 # Don't publish the GPT-2 model export code;
